@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Weather & Air Quality Monitoring Station</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            var t = localStorage.getItem('theme');
+            if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        })();
+    </script>
+    <style>
+        /* ============================================================
+           Landing Page — Match-Trade Inspired Layout
+           ============================================================ */
+
+        :root {
+            --bg-deep:        #0a0e1a;
+            --bg-surface:     #111827;
+            --bg-card:        rgba(255, 255, 255, 0.04);
+            --bg-card-hover:  rgba(255, 255, 255, 0.08);
+
+            --accent:         #00e5ff;
+            --accent-dim:     rgba(0, 229, 255, 0.12);
+            --accent-glow:    rgba(0, 229, 255, 0.3);
+            --accent-alt:     #00bfa5;
+
+            --secondary:      #ffa726;
+            --tertiary:       #90caf9;
+
+            --text-primary:   #f0f4f8;
+            --text-secondary: #94a3b8;
+            --text-muted:     #475569;
+
+            --glass-border:       rgba(255, 255, 255, 0.08);
+            --glass-border-hover: rgba(0, 229, 255, 0.25);
+
+            --color-green:    #00e676;
+            --color-orange:   #ffa726;
+            --color-red:      #ff5252;
+
+            --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+            --font-body:    'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-label:   'Inter', -apple-system, sans-serif;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- Light Theme --- */
+        :root[data-theme="light"] {
+            --bg-deep:        #f0f2f5;
+            --bg-surface:     #ffffff;
+            --bg-card:        rgba(0, 0, 0, 0.03);
+            --bg-card-hover:  rgba(0, 0, 0, 0.06);
+            --accent:         #0288d1;
+            --accent-dim:     rgba(2, 136, 209, 0.12);
+            --accent-glow:    rgba(2, 136, 209, 0.3);
+            --accent-alt:     #00897b;
+            --secondary:      #e65100;
+            --tertiary:       #1565c0;
+            --text-primary:   #1a1a2e;
+            --text-secondary: #4a5568;
+            --text-muted:     #94a3b8;
+            --glass-border:       rgba(0, 0, 0, 0.08);
+            --glass-border-hover: rgba(2, 136, 209, 0.25);
+            --color-green:    #2e7d32;
+            --color-orange:   #e65100;
+            --color-red:      #c62828;
+        }
+        [data-theme="light"] .hero__overlay {
+            background: radial-gradient(ellipse at center 40%, rgba(240,242,245,0.15) 0%, rgba(240,242,245,0.8) 60%, #f0f2f5 100%) !important;
+        }
+        [data-theme="light"] .hero__img { filter: brightness(1.15) saturate(0.85); }
+        [data-theme="light"] .nav { background: rgba(240, 242, 245, 0.7); }
+        [data-theme="light"] .nav--scrolled { border-bottom-color: rgba(0,0,0,0.06); }
+        [data-theme="light"] .footer { background: #e8eaed; border-top-color: rgba(0,0,0,0.06); }
+        [data-theme="light"] .glass-card,
+        [data-theme="light"] .bento-card,
+        [data-theme="light"] .tech-card,
+        [data-theme="light"] .stat-card,
+        [data-theme="light"] .accordion-item {
+            background: rgba(0, 0, 0, 0.03);
+            border-color: rgba(0, 0, 0, 0.08);
+        }
+        [data-theme="light"] .gradient-heading {
+            background: linear-gradient(90deg, var(--text-primary) 0%, var(--text-primary) 55%, rgba(26,26,46,0.2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        [data-theme="light"] .zigzag__line { border-color: rgba(0,0,0,0.12); }
+        [data-theme="light"] .nav__links {
+            background: rgba(240, 242, 245, 0.95);
+        }
+        [data-theme="light"] .cta-visual {
+            background: rgba(0,0,0,0.03);
+        }
+
+        /* --- Reset --- */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-secondary);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; color: inherit; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ============================================================
+           NAVIGATION
+           ============================================================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(10, 14, 26, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: all 0.4s var(--ease-out-expo);
+        }
+        .nav--scrolled {
+            background: rgba(10, 14, 26, 0.85);
+            border-bottom-color: var(--glass-border);
+        }
+        .nav__inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav__brand {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+        }
+        .nav__links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .nav__link {
+            font-family: var(--font-label);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--text-muted);
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        .nav__link:hover,
+        .nav__link--active {
+            color: var(--text-primary);
+        }
+        .nav__link--active {
+            color: var(--accent);
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 2px;
+        }
+        .nav__theme-btn {
+            background: none;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 100px;
+            transition: all 0.3s var(--ease-out-expo);
+            line-height: 1;
+        }
+        .nav__theme-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Hamburger */
+        .nav__hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .nav__hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text-secondary);
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+
+        /* ============================================================
+           HERO (kept from previous design)
+           ============================================================ */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .hero__img-wrap {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+        .hero__img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 30%;
+        }
+        .hero__overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(ellipse at center 40%, rgba(10,14,26,0.25) 0%, rgba(10,14,26,0.8) 55%, #0a0e1a 100%);
+        }
+        .hero__content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 900px;
+            padding: 2rem;
+        }
+        .hero__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-label);
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--accent);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            padding: 8px 22px;
+            border-radius: 100px;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: heroFadeUp 0.8s var(--ease-out-expo) 0.3s forwards;
+        }
+        .hero__badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: dotPulse 2s ease-in-out infinite;
+        }
+        .hero__title {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 400;
+            font-style: italic;
+            line-height: 1.05;
+            color: var(--text-primary);
+            margin-bottom: 1.8rem;
+            letter-spacing: -2px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: heroFadeUp 0.8s var(--ease-out-expo) 0.5s forwards;
+        }
+        .hero__title em {
+            font-style: italic;
+            color: var(--accent);
+            text-shadow: 0 0 40px var(--accent-glow);
+        }
+        .hero__sub {
+            font-family: var(--font-body);
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: heroFadeUp 0.8s var(--ease-out-expo) 0.7s forwards;
+        }
+        .hero__scroll {
+            position: absolute;
+            bottom: 3rem;
+            left: center;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            animation: heroFadeUp 0.8s var(--ease-out-expo) 1.2s forwards;
+        }
+        .hero__scroll-text {
+            font-family: var(--font-label);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-indent: 3px;
+        }
+        .hero__scroll-line {
+            width: 1px;
+            height: 40px;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255,255,255,0.1);
+        }
+        .hero__scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        /* ============================================================
+           SHARED: Section Badge (Pill)
+           ============================================================ */
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-family: var(--font-label);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+        .section-badge__icon {
+            font-size: 0.85rem;
+        }
+
+        /* ============================================================
+           SHARED: Gradient-Fade Heading
+           ============================================================ */
+        .gradient-heading {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, var(--text-primary) 0%, var(--text-primary) 55%, rgba(240,244,248,0.18) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ============================================================
+           SECTION 2: "WHO WE ARE" / Project Overview
+           ============================================================ */
+        .about {
+            padding: 8rem 0;
+            background: var(--bg-surface);
+        }
+        .about__inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .about__heading {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1.5rem;
+        }
+        .about__desc {
+            font-size: 1rem;
+            line-height: 1.85;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Accordion Items */
+        .accordion-item {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: all 0.35s var(--ease-out-expo);
+            cursor: pointer;
+        }
+        .accordion-item:hover {
+            border-color: var(--glass-border-hover);
+        }
+        .accordion-item.active {
+            border-left: 3px solid var(--accent);
+        }
+        .accordion-item.active .accordion-header h4 {
+            color: var(--accent);
+        }
+        .accordion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px;
+        }
+        .accordion-header h4 {
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: color 0.3s;
+        }
+        .accordion-arrow {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: transform 0.3s var(--ease-out-expo);
+        }
+        .accordion-item.active .accordion-arrow {
+            transform: rotate(180deg);
+            color: var(--accent);
+        }
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s var(--ease-out-expo);
+        }
+        .accordion-body__inner {
+            padding: 0 22px 18px;
+            font-size: 0.88rem;
+            line-height: 1.75;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* About Visual — Large Gauge */
+        .about__visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .about__gauge-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 420px;
+        }
+        .about__gauge {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--accent) 0deg 200deg,
+                rgba(255,255,255,0.06) 200deg 360deg
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 60px var(--accent-dim);
+        }
+        .about__gauge-inner {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .about__gauge-value {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 3rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .about__gauge-unit {
+            font-family: var(--font-label);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        .about__gauge-stats {
+            display: flex;
+            gap: 2rem;
+        }
+        .about__gauge-stat {
+            text-align: center;
+        }
+        .about__gauge-stat-value {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+        }
+        .about__gauge-stat-label {
+            font-family: var(--font-label);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ============================================================
+           SECTION 3: "WHAT WE OFFER" / Features (Zigzag)
+           ============================================================ */
+        .features {
+            padding: 8rem 0;
+            background: var(--bg-deep);
+        }
+        .features__header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+        .features__heading {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+        }
+
+        /* Zigzag Container */
+        .zigzag {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .zigzag__line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 0;
+            border-left: 2px dashed rgba(255,255,255,0.08);
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .zigzag__card {
+            width: 46%;
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem 2rem 2.2rem;
+            transition: all 0.4s var(--ease-out-expo);
+        }
+        .zigzag__card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+        .zigzag__card--left {
+            align-self: flex-start;
+        }
+        .zigzag__card--right {
+            align-self: flex-end;
+        }
+        .zigzag__icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--accent-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .zigzag__title {
+            font-family: var(--font-body);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.7rem;
+        }
+        .zigzag__desc {
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-bottom: 1.2rem;
+        }
+        .zigzag__bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .zigzag__bullet {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-label);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        .zigzag__bullet-icon {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        /* ============================================================
+           SECTION 4: TECHNOLOGY STACK (Card Grid)
+           ============================================================ */
+        .tech {
+            padding: 8rem 0;
+            background: var(--bg-surface);
+        }
+        .tech__header {
+            margin-bottom: 4rem;
+        }
+        .tech__heading {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+        }
+        .tech__sub {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            max-width: 500px;
+        }
+        .tech__grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.4s var(--ease-out-expo);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tech-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .tech-card__badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            font-family: var(--font-label);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+        .tech-card__visual {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .tech-card__visual-ring {
+            position: absolute;
+            inset: 0;
+            border: 2px dashed var(--glass-border);
+            border-radius: 50%;
+            animation: spinSlow 20s linear infinite;
+        }
+        .tech-card__visual-icon {
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        .tech-card__name {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .tech-card__role {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            font-weight: 300;
+        }
+
+        /* ============================================================
+           SECTION 5: SYSTEM COMPONENTS (2x2 Bento Grid)
+           ============================================================ */
+        .components {
+            padding: 8rem 0;
+            background: var(--bg-deep);
+        }
+        .components__header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .components__heading {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        .bento-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            min-height: 340px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s var(--ease-out-expo);
+            overflow: hidden;
+            position: relative;
+        }
+        .bento-card:hover {
+            border-color: var(--glass-border-hover);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+        .bento-card__label {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            font-family: var(--font-label);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            width: fit-content;
+        }
+        .bento-card__title {
+            font-family: var(--font-body);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.7rem;
+        }
+        .bento-card__desc {
+            font-size: 0.88rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            font-weight: 300;
+            max-width: 340px;
+        }
+        .bento-card__visual {
+            margin-top: auto;
+            padding-top: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex: 1;
+            min-height: 100px;
+        }
+
+        /* Bento Visuals */
+        .bento-nodes {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .bento-node {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--bg-card-hover);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            position: relative;
+        }
+        .bento-node--center {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            font-size: 1.4rem;
+        }
+        .bento-node-line {
+            width: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--glass-border), var(--accent-dim));
+        }
+
+        .bento-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 100px;
+        }
+        .bento-bar {
+            width: 12px;
+            border-radius: 100px;
+            transition: height 1s var(--ease-out-expo);
+        }
+        .bento-bar:nth-child(1) { height: 35%; background: rgba(0,229,255,0.15); }
+        .bento-bar:nth-child(2) { height: 60%; background: rgba(0,229,255,0.25); }
+        .bento-bar:nth-child(3) { height: 80%; background: rgba(0,229,255,0.4); }
+        .bento-bar:nth-child(4) { height: 100%; background: rgba(0,229,255,0.6); }
+        .bento-bar:nth-child(5) { height: 65%; background: rgba(0,229,255,0.35); }
+        .bento-bar:nth-child(6) { height: 45%; background: rgba(0,229,255,0.2); }
+
+        .bento-db {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .bento-db__layer {
+            width: 80px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.5px solid var(--accent);
+            opacity: 0.6;
+        }
+        .bento-db__layer:first-child {
+            opacity: 1;
+            background: var(--accent-dim);
+        }
+        .bento-db__body {
+            width: 80px;
+            height: 40px;
+            border: 1.5px solid var(--accent);
+            border-top: none;
+            border-radius: 0 0 50% 50% / 0 0 100% 100%;
+            opacity: 0.6;
+            margin-top: -6px;
+        }
+
+        .bento-alerts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 280px;
+        }
+        .bento-alert {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: var(--font-label);
+            font-size: 0.7rem;
+            font-weight: 500;
+            background: var(--bg-card-hover);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bento-alert--danger { border-left: 3px solid var(--color-red); color: var(--color-red); }
+        .bento-alert--warn { border-left: 3px solid var(--color-orange); color: var(--color-orange); }
+        .bento-alert--ok { border-left: 3px solid var(--color-green); color: var(--color-green); opacity: 0.6; }
+
+        /* ============================================================
+           SECTION 6: STATS
+           ============================================================ */
+        .stats {
+            padding: 6rem 0;
+            background: var(--bg-surface);
+            position: relative;
+            overflow: hidden;
+        }
+        .stats::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent-dim) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .stats__grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.35s var(--ease-out-expo);
+        }
+        .stat-card:hover {
+            border-color: var(--glass-border-hover);
+            transform: translateY(-3px);
+        }
+        .stat-card__icon {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+        .stat-card__number {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 2.5rem;
+            color: var(--text-primary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card__label {
+            font-family: var(--font-label);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           SECTION 7: CTA
+           ============================================================ */
+        .cta {
+            padding: 8rem 0;
+            background: var(--bg-deep);
+        }
+        .cta__inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .cta-visual {
+            border-radius: 20px;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .cta-visual__img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+        .cta__heading {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            margin-bottom: 1.5rem;
+        }
+        .cta__desc {
+            font-size: 1rem;
+            line-height: 1.85;
+            color: var(--text-secondary);
+            font-weight: 300;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            border-radius: 100px;
+            font-family: var(--font-label);
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.35s var(--ease-out-expo);
+            border: none;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn--primary {
+            background: var(--accent);
+            color: var(--bg-deep);
+            box-shadow: 0 0 30px var(--accent-dim);
+        }
+        .btn--primary:hover {
+            box-shadow: 0 0 50px var(--accent-glow), 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .btn--outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+        .btn--outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 25px var(--accent-dim);
+        }
+
+        /* ============================================================
+           FOOTER (Multi-column)
+           ============================================================ */
+        .footer {
+            padding: 4rem 2rem 2rem;
+            border-top: 1px solid var(--glass-border);
+            background: var(--bg-surface);
+        }
+        .footer__inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .footer__brand {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 1rem;
+        }
+        .footer__brand-text {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-weight: 300;
+            max-width: 320px;
+        }
+        .footer__col-title {
+            font-family: var(--font-label);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+        .footer__links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .footer__link {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            transition: color 0.3s;
+        }
+        .footer__link:hover {
+            color: var(--accent);
+        }
+        .footer__bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .footer__copy {
+            font-family: var(--font-label);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+        .footer__uni {
+            font-family: var(--font-label);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+        }
+
+        /* ============================================================
+           REVEAL ANIMATIONS
+           ============================================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s var(--ease-out-expo),
+                        transform 0.7s var(--ease-out-expo);
+            transition-delay: calc(var(--delay, 0) * 0.12s);
+        }
+        .reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============================================================
+           KEYFRAMES
+           ============================================================ */
+        @keyframes heroFadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scrollLine {
+            0%   { top: -100%; }
+            50%  { top: 100%; }
+            100% { top: 100%; }
+        }
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; }
+            50%      { opacity: 0.3; }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 1024px) {
+            .about__inner { grid-template-columns: 1fr; gap: 3rem; }
+            .tech__grid { grid-template-columns: repeat(2, 1fr); }
+            .bento-grid { grid-template-columns: 1fr; }
+            .cta__inner { grid-template-columns: 1fr; gap: 3rem; }
+            .stats__grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .nav__links {
+                display: none;
+                position: absolute;
+                top: 64px;
+                left: 0;
+                right: 0;
+                background: rgba(10, 14, 26, 0.95);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                flex-direction: column;
+                padding: 1.5rem 2rem;
+                gap: 1.2rem;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            .nav__links--open { display: flex; }
+            .nav__hamburger { display: block; }
+
+            .hero__title { letter-spacing: -1px; }
+
+            .about { padding: 5rem 0; }
+            .features { padding: 5rem 0; }
+            .tech { padding: 5rem 0; }
+            .components { padding: 5rem 0; }
+            .stats { padding: 4rem 0; }
+            .cta { padding: 5rem 0; }
+
+            .zigzag__card {
+                width: 100%;
+            }
+            .zigzag__card--right {
+                align-self: flex-start;
+            }
+            .zigzag__line { display: none; }
+
+            .footer__inner { grid-template-columns: 1fr; gap: 2rem; }
+            .footer__bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+        }
+
+        @media (max-width: 480px) {
+            .nav__inner { padding: 0 1.25rem; }
+            .hero__content { padding: 2rem 1rem; }
+            .container { padding: 0 1.25rem; }
+            .stats__grid { grid-template-columns: 1fr 1fr; }
+            .tech__grid { grid-template-columns: 1fr; }
+            .about__gauge { width: 200px; height: 200px; }
+            .about__gauge-inner { width: 160px; height: 160px; }
+            .about__gauge-value { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         NAVIGATION
+         ============================================================ -->
+    <nav class="nav" id="nav">
+        <div class="nav__inner">
+            <a href="landing.html" class="nav__brand">IoT Weather &amp; Air Quality Monitoring Station</a>
+            <button class="nav__hamburger" id="nav-hamburger" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="nav__links" id="nav-links">
+                <a href="#overview" class="nav__link nav__link--active">Home</a>
+                <a href="index.html" class="nav__link">Dashboard</a>
+                <a href="simulate.html" class="nav__link">Simulator</a>
+                <button id="btn-theme" class="nav__theme-btn" title="Switch to light theme" aria-label="Toggle colour theme">
+                    <span id="theme-icon">&#9788;</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+         HERO
+         ============================================================ -->
+    <section class="hero" id="hero">
+        <div class="hero__img-wrap">
+            <img src="img/hero-bg.jpg" alt="Mountain landscape at twilight" class="hero__img" width="1920" height="1072" fetchpriority="high">
+            <div class="hero__overlay"></div>
+        </div>
+        <div class="hero__content">
+            <span class="hero__badge">
+                <span class="hero__badge-dot"></span>
+                Final Year Project &mdash; UNIMAS 2025
+            </span>
+            <h1 class="hero__title">
+                Where the<br><em>atmosphere</em><br>meets intelligence.
+            </h1>
+            <p class="hero__sub">
+                Real-time environmental monitoring powered by simulated data,
+                interactive data visualisation, and intelligent threshold alerts.
+            </p>
+        </div>
+        <div class="hero__scroll">
+            <span class="hero__scroll-text">Scroll to explore</span>
+            <span class="hero__scroll-line"></span>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: WHO WE ARE / Project Overview
+         ============================================================ -->
+    <section class="about" id="overview">
+        <div class="container">
+            <div class="about__inner">
+                <div class="about__text">
+                    <span class="section-badge reveal">
+                        <span class="section-badge__icon">&#9788;</span>
+                        The Vision
+                    </span>
+                    <h2 class="gradient-heading about__heading reveal" style="--delay:1">Who we are</h2>
+                    <p class="about__desc reveal" style="--delay:2">
+                        This IoT-based monitoring station bridges the gap between raw environmental data and
+                        actionable awareness. Using a cloud-connected simulator, it demonstrates real-time tracking of
+                        temperature, humidity, and air quality — designed for environmental awareness in Sarawak, Malaysia.
+                    </p>
+
+                    <!-- Accordion Feature Previews -->
+                    <div class="reveal" style="--delay:3">
+                        <div class="accordion-item active" data-accordion>
+                            <div class="accordion-header">
+                                <h4>Real-time Environmental Data</h4>
+                                <span class="accordion-arrow">&#9660;</span>
+                            </div>
+                            <div class="accordion-body" style="max-height: 200px;">
+                                <div class="accordion-body__inner">
+                                    Simulated temperature, humidity, and AQI readings updated every few seconds
+                                    with automatic colour-coded status classification.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" data-accordion>
+                            <div class="accordion-header">
+                                <h4>Intelligent Alert System</h4>
+                                <span class="accordion-arrow">&#9660;</span>
+                            </div>
+                            <div class="accordion-body">
+                                <div class="accordion-body__inner">
+                                    Threshold-based alerts with severity levels, audio notifications,
+                                    and a persistent log for critical environmental changes.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" data-accordion>
+                            <div class="accordion-header">
+                                <h4>Cloud-Powered Analytics</h4>
+                                <span class="accordion-arrow">&#9660;</span>
+                            </div>
+                            <div class="accordion-body">
+                                <div class="accordion-body__inner">
+                                    All data is stored in Firebase for persistent cloud access, historical
+                                    querying, trend visualisation, and CSV export.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual: Gauge Panel -->
+                <div class="about__visual reveal" style="--delay:2">
+                    <div class="about__gauge-panel">
+                        <div class="about__gauge">
+                            <div class="about__gauge-inner">
+                                <span class="about__gauge-value">24.5&deg;</span>
+                                <span class="about__gauge-unit">Temperature</span>
+                            </div>
+                        </div>
+                        <div class="about__gauge-stats">
+                            <div class="about__gauge-stat">
+                                <div class="about__gauge-stat-value">62%</div>
+                                <div class="about__gauge-stat-label">Humidity</div>
+                            </div>
+                            <div class="about__gauge-stat">
+                                <div class="about__gauge-stat-value">45</div>
+                                <div class="about__gauge-stat-label">AQI</div>
+                            </div>
+                            <div class="about__gauge-stat">
+                                <div class="about__gauge-stat-value">Good</div>
+                                <div class="about__gauge-stat-label">Air Quality</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: WHAT WE OFFER / Features (Zigzag)
+         ============================================================ -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="features__header">
+                <span class="section-badge reveal">
+                    <span class="section-badge__icon">&#9729;</span>
+                    Features
+                </span>
+                <h2 class="gradient-heading features__heading reveal" style="--delay:1">What we offer</h2>
+            </div>
+
+            <div class="zigzag">
+                <div class="zigzag__line"></div>
+
+                <!-- Card 1: Left -->
+                <div class="zigzag__card zigzag__card--left reveal">
+                    <div class="zigzag__icon">&#127777;</div>
+                    <h3 class="zigzag__title">Real-time Monitoring</h3>
+                    <p class="zigzag__desc">
+                        Simulated readings streamed to your browser every few seconds with
+                        automatic colour-coded status indicators.
+                    </p>
+                    <ul class="zigzag__bullets">
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Temperature, humidity &amp; AQI</li>
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Auto-refreshing dashboard</li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Right -->
+                <div class="zigzag__card zigzag__card--right reveal" style="--delay:1">
+                    <div class="zigzag__icon">&#9888;</div>
+                    <h3 class="zigzag__title">Smart Alerts</h3>
+                    <p class="zigzag__desc">
+                        Configurable threshold-based alerts with severity classification,
+                        audio notifications, and a persistent alert log.
+                    </p>
+                    <ul class="zigzag__bullets">
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Multi-level severity</li>
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Audio &amp; visual warnings</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Left -->
+                <div class="zigzag__card zigzag__card--left reveal" style="--delay:2">
+                    <div class="zigzag__icon">&#9729;</div>
+                    <h3 class="zigzag__title">Cloud Storage</h3>
+                    <p class="zigzag__desc">
+                        All simulated data stored in Firebase Realtime Database for persistent
+                        cloud access from any device, anywhere.
+                    </p>
+                    <ul class="zigzag__bullets">
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Timestamped data streams</li>
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Efficient querying</li>
+                    </ul>
+                </div>
+
+                <!-- Card 4: Right -->
+                <div class="zigzag__card zigzag__card--right reveal" style="--delay:3">
+                    <div class="zigzag__icon">&#128202;</div>
+                    <h3 class="zigzag__title">Historical Analysis</h3>
+                    <p class="zigzag__desc">
+                        Query past readings by date range, visualise trends with Chart.js,
+                        review statistics, and export to CSV.
+                    </p>
+                    <ul class="zigzag__bullets">
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> Interactive trend charts</li>
+                        <li class="zigzag__bullet"><span class="zigzag__bullet-icon">&#10003;</span> CSV data export</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: TECHNOLOGY STACK (Card Grid)
+         ============================================================ -->
+    <section class="tech" id="tech">
+        <div class="container">
+            <div class="tech__header">
+                <span class="section-badge reveal">
+                    <span class="section-badge__icon">&#9889;</span>
+                    Ecosystem
+                </span>
+                <h2 class="gradient-heading tech__heading reveal" style="--delay:1">Technology Stack</h2>
+                <p class="tech__sub reveal" style="--delay:2">
+                    Built with reliable, modern technologies for seamless IoT data streaming and visualisation.
+                </p>
+            </div>
+
+            <div class="tech__grid">
+                <div class="tech-card reveal" style="--delay:2">
+                    <span class="tech-card__badge">Realtime Database</span>
+                    <div class="tech-card__visual">
+                        <div class="tech-card__visual-ring"></div>
+                        <span class="tech-card__visual-icon">&#128293;</span>
+                    </div>
+                    <h4 class="tech-card__name">Firebase</h4>
+                    <p class="tech-card__role">Cloud data storage, sync &amp; streaming</p>
+                </div>
+                <div class="tech-card reveal" style="--delay:3">
+                    <span class="tech-card__badge">Visualisation</span>
+                    <div class="tech-card__visual">
+                        <div class="tech-card__visual-ring"></div>
+                        <span class="tech-card__visual-icon">&#128200;</span>
+                    </div>
+                    <h4 class="tech-card__name">Chart.js</h4>
+                    <p class="tech-card__role">Interactive real-time &amp; historical charts</p>
+                </div>
+                <div class="tech-card reveal" style="--delay:4">
+                    <span class="tech-card__badge">Frontend</span>
+                    <div class="tech-card__visual">
+                        <div class="tech-card__visual-ring"></div>
+                        <span class="tech-card__visual-icon">&#127760;</span>
+                    </div>
+                    <h4 class="tech-card__name">HTML / CSS / JS</h4>
+                    <p class="tech-card__role">Responsive interface with glassmorphism design</p>
+                </div>
+                <div class="tech-card reveal" style="--delay:5">
+                    <span class="tech-card__badge">Data Source</span>
+                    <div class="tech-card__visual">
+                        <div class="tech-card__visual-ring"></div>
+                        <span class="tech-card__visual-icon">&#128260;</span>
+                    </div>
+                    <h4 class="tech-card__name">Simulator</h4>
+                    <p class="tech-card__role">Generates realistic environmental data</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: SYSTEM COMPONENTS (2x2 Bento Grid)
+         ============================================================ -->
+    <section class="components">
+        <div class="container">
+            <div class="components__header">
+                <span class="section-badge reveal">
+                    <span class="section-badge__icon">&#128202;</span>
+                    Components
+                </span>
+                <h2 class="gradient-heading components__heading reveal" style="--delay:1">System Architecture</h2>
+            </div>
+
+            <div class="bento-grid">
+                <!-- Card 1: Data Simulator -->
+                <div class="bento-card reveal" style="--delay:2">
+                    <span class="bento-card__label">Simulator</span>
+                    <h3 class="bento-card__title">Data Simulator</h3>
+                    <p class="bento-card__desc">
+                        Web-based simulator that generates realistic temperature, humidity, and AQI data with configurable ranges and intervals.
+                    </p>
+                    <div class="bento-card__visual">
+                        <div class="bento-nodes">
+                            <div class="bento-node">&#127777;</div>
+                            <div class="bento-node-line"></div>
+                            <div class="bento-node--center bento-node">&#128260;</div>
+                            <div class="bento-node-line"></div>
+                            <div class="bento-node">&#127811;</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Web Dashboard -->
+                <div class="bento-card reveal" style="--delay:3">
+                    <span class="bento-card__label">Frontend</span>
+                    <h3 class="bento-card__title">Web Dashboard</h3>
+                    <p class="bento-card__desc">
+                        Responsive web interface with real-time charts, status cards, and interactive data visualisation.
+                    </p>
+                    <div class="bento-card__visual">
+                        <div class="bento-bars">
+                            <div class="bento-bar"></div>
+                            <div class="bento-bar"></div>
+                            <div class="bento-bar"></div>
+                            <div class="bento-bar"></div>
+                            <div class="bento-bar"></div>
+                            <div class="bento-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Cloud Database -->
+                <div class="bento-card reveal" style="--delay:4">
+                    <span class="bento-card__label">Backend</span>
+                    <h3 class="bento-card__title">Cloud Database</h3>
+                    <p class="bento-card__desc">
+                        Firebase Realtime Database for persistent cloud storage, synchronisation, and efficient data querying.
+                    </p>
+                    <div class="bento-card__visual">
+                        <div class="bento-db">
+                            <div class="bento-db__layer"></div>
+                            <div class="bento-db__body"></div>
+                            <div class="bento-db__layer"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Alert Engine -->
+                <div class="bento-card reveal" style="--delay:5">
+                    <span class="bento-card__label">Intelligence</span>
+                    <h3 class="bento-card__title">Alert Engine</h3>
+                    <p class="bento-card__desc">
+                        Automated threshold monitoring with multi-level severity alerts and persistent logging.
+                    </p>
+                    <div class="bento-card__visual">
+                        <div class="bento-alerts">
+                            <div class="bento-alert bento-alert--danger">&#9888; Temp exceeds 38&deg;C</div>
+                            <div class="bento-alert bento-alert--warn">&#9888; AQI above 150</div>
+                            <div class="bento-alert bento-alert--ok">&#10003; Humidity normal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 6: STATS
+         ============================================================ -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats__grid">
+                <div class="stat-card reveal">
+                    <div class="stat-card__icon">&#127777;</div>
+                    <div class="stat-card__number">3</div>
+                    <div class="stat-card__label">Sensors Monitored</div>
+                </div>
+                <div class="stat-card reveal" style="--delay:1">
+                    <div class="stat-card__icon">&#128225;</div>
+                    <div class="stat-card__number">24/7</div>
+                    <div class="stat-card__label">Real-time Streaming</div>
+                </div>
+                <div class="stat-card reveal" style="--delay:2">
+                    <div class="stat-card__icon">&#9729;</div>
+                    <div class="stat-card__number">&infin;</div>
+                    <div class="stat-card__label">Cloud Data Retention</div>
+                </div>
+                <div class="stat-card reveal" style="--delay:3">
+                    <div class="stat-card__icon">&#9889;</div>
+                    <div class="stat-card__number">&lt;5s</div>
+                    <div class="stat-card__label">Alert Response Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 7: CTA
+         ============================================================ -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta__inner">
+                <div class="cta-visual reveal">
+                    <img src="img/hero-bg.jpg" alt="Environmental monitoring" class="cta-visual__img" width="1920" height="1072" loading="lazy">
+                </div>
+                <div class="cta__content">
+                    <span class="section-badge reveal">
+                        <span class="section-badge__icon">&#127760;</span>
+                        Ready to Explore
+                    </span>
+                    <h2 class="gradient-heading cta__heading reveal" style="--delay:1">Monitor your environment in real time</h2>
+                    <p class="cta__desc reveal" style="--delay:2">
+                        Our monitoring ecosystem provides everything you need for real-time environmental
+                        awareness. From simulated data to historical analysis, seamlessly integrated.
+                    </p>
+                    <div class="reveal" style="--delay:3">
+                        <a href="index.html" class="btn btn--outline">Open Dashboard &nbsp;&rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer class="footer">
+        <div class="footer__inner">
+            <div class="footer__brand-col">
+                <span class="footer__brand">IoT Weather &amp; Air Quality Monitoring Station</span>
+                <p class="footer__brand-text">
+                    IoT-Based Weather &amp; Air Quality Monitoring Station.
+                    A Final Year Project by Arif Rafif Bin Ramlan.
+                </p>
+            </div>
+            <div>
+                <h4 class="footer__col-title">Quick Links</h4>
+                <ul class="footer__links">
+                    <li><a href="index.html" class="footer__link">Dashboard</a></li>
+                    <li><a href="simulate.html" class="footer__link">Simulator</a></li>
+                    <li><a href="#overview" class="footer__link">About</a></li>
+                    <li><a href="#features" class="footer__link">Features</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="footer__col-title">Technology</h4>
+                <ul class="footer__links">
+                    <li><a href="#tech" class="footer__link">Firebase</a></li>
+                    <li><a href="#tech" class="footer__link">Chart.js</a></li>
+                    <li><a href="#tech" class="footer__link">Simulator</a></li>
+                    <li><a href="#tech" class="footer__link">HTML / CSS / JS</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <span class="footer__copy">&copy; 2025 IoT Weather &amp; Air Quality Monitoring Station. All rights reserved.</span>
+            <span class="footer__uni">Faculty of Computer Science &amp; Information Technology, UNIMAS</span>
+        </div>
+    </footer>
+
+    <!-- ============================================================
+         SCRIPTS
+         ============================================================ -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // --- Scroll Reveal ---
+            var observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.15,
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            document.querySelectorAll('.reveal').forEach(function(el) {
+                observer.observe(el);
+            });
+
+            // --- Nav Scroll Effect ---
+            var nav = document.getElementById('nav');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    nav.classList.add('nav--scrolled');
+                } else {
+                    nav.classList.remove('nav--scrolled');
+                }
+            }, { passive: true });
+
+            // --- Smooth Scroll for Anchor Links ---
+            document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+                a.addEventListener('click', function(e) {
+                    var target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        e.preventDefault();
+                        window.scrollTo({
+                            top: target.offsetTop - 70,
+                            behavior: 'smooth'
+                        });
+                        // Close mobile menu if open
+                        document.getElementById('nav-links').classList.remove('nav__links--open');
+                    }
+                });
+            });
+
+            // --- Hamburger Menu ---
+            document.getElementById('nav-hamburger').addEventListener('click', function() {
+                document.getElementById('nav-links').classList.toggle('nav__links--open');
+            });
+
+            // --- Accordion ---
+            document.querySelectorAll('[data-accordion]').forEach(function(item) {
+                item.querySelector('.accordion-header').addEventListener('click', function() {
+                    var isActive = item.classList.contains('active');
+                    // Close all
+                    document.querySelectorAll('[data-accordion]').forEach(function(other) {
+                        other.classList.remove('active');
+                        other.querySelector('.accordion-body').style.maxHeight = '0';
+                    });
+                    // Open clicked if it wasn't active
+                    if (!isActive) {
+                        item.classList.add('active');
+                        var body = item.querySelector('.accordion-body');
+                        body.style.maxHeight = body.scrollHeight + 'px';
+                    }
+                });
+            });
+
+            // --- Theme Toggle ---
+            function updateThemeIcon() {
+                var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                var icon = document.getElementById('theme-icon');
+                if (icon) icon.innerHTML = isLight ? '&#9790;' : '&#9788;';
+                var btn = document.getElementById('btn-theme');
+                if (btn) btn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+            }
+
+            document.getElementById('btn-theme').addEventListener('click', function() {
+                var html = document.documentElement;
+                if (html.getAttribute('data-theme') === 'light') {
+                    html.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    html.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                updateThemeIcon();
+            });
+
+            updateThemeIcon();
+        });
+    </script>
+
+</body>
+</html>

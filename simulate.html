@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Weather Station - Data Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            var t = localStorage.getItem('theme');
+            if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-deep:        #0a0e1a;
+            --bg-surface:     #111827;
+            --bg-card:        rgba(255, 255, 255, 0.04);
+            --bg-card-hover:  rgba(255, 255, 255, 0.06);
+            --accent:         #00e5ff;
+            --accent-dim:     rgba(0, 229, 255, 0.12);
+            --accent-glow:    rgba(0, 229, 255, 0.3);
+            --text-primary:   #f0f4f8;
+            --text-secondary: #94a3b8;
+            --text-muted:     #475569;
+            --glass-border:   rgba(255, 255, 255, 0.08);
+            --color-green:    #00e676;
+            --color-red:      #ff5252;
+            --color-orange:   #ffa726;
+            --font-display:   'Newsreader', Georgia, serif;
+            --font-body:      'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-label:     'Inter', -apple-system, sans-serif;
+            --font-mono:      'Courier New', monospace;
+            --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* --- Light Theme Overrides --- */
+        :root[data-theme="light"] {
+            --bg-deep:        #f0f2f5;
+            --bg-surface:     #ffffff;
+            --bg-card:        rgba(0, 0, 0, 0.03);
+            --bg-card-hover:  rgba(0, 0, 0, 0.06);
+            --accent:         #0288d1;
+            --accent-dim:     rgba(2, 136, 209, 0.12);
+            --accent-glow:    rgba(2, 136, 209, 0.3);
+            --text-primary:   #1a1a2e;
+            --text-secondary: #4a5568;
+            --text-muted:     #94a3b8;
+            --glass-border:       rgba(0, 0, 0, 0.08);
+            --glass-border-hover: rgba(2, 136, 209, 0.25);
+            --color-green:    #2e7d32;
+            --color-red:      #c62828;
+            --color-orange:   #e65100;
+        }
+        [data-theme="light"] .nav { background: rgba(255, 255, 255, 0.9); }
+        [data-theme="light"] .footer { background: #e8eaed; border-top-color: rgba(0,0,0,0.06); }
+        /* --- Navigation (matches landing page) --- */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 14, 26, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .nav__inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .nav__brand {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .nav__links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .nav__link {
+            font-family: var(--font-label);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            color: var(--text-muted);
+            transition: color 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .nav__link:hover,
+        .nav__link--active {
+            color: var(--text-primary);
+        }
+        .nav__link--active {
+            color: var(--accent);
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 2px;
+        }
+        .nav__theme-btn {
+            background: none;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 100px;
+            transition: all 0.3s var(--ease-out-expo);
+            line-height: 1;
+        }
+        .nav__theme-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* (Header replaced by .nav above) */
+        .container {
+            max-width: 800px;
+            margin: 24px auto;
+            padding: 0 16px;
+            flex: 1;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s var(--ease-out-expo);
+            animation: cardReveal 0.6s var(--ease-out-expo) both;
+        }
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:hover {
+            border-color: rgba(0, 229, 255, 0.15);
+            background: var(--bg-card-hover);
+        }
+        .card h2 {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .controls label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .controls select {
+            padding: 10px 14px;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: var(--font-body);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .controls select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: var(--font-body);
+            cursor: pointer;
+            transition: all 0.35s var(--ease-out-expo);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-start {
+            background: var(--accent);
+            color: var(--bg-deep);
+            box-shadow: 0 0 20px var(--accent-dim);
+        }
+        .btn-start:not(:disabled):hover {
+            box-shadow: 0 0 35px var(--accent-glow), 0 8px 24px rgba(0, 0, 0, 0.3);
+            transform: translateY(-1px);
+        }
+        .btn-start::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .btn-start:hover::after { left: 100%; }
+        .btn-stop {
+            background: transparent;
+            color: var(--color-red);
+            border: 1px solid rgba(255, 82, 82, 0.3);
+        }
+        .btn-stop:not(:disabled):hover {
+            background: rgba(255, 82, 82, 0.1);
+            border-color: var(--color-red);
+            box-shadow: 0 0 20px rgba(255, 82, 82, 0.15);
+            transform: translateY(-1px);
+        }
+        .btn-cleanup {
+            background: transparent;
+            color: var(--color-orange);
+            border: 1px solid rgba(255, 167, 38, 0.3);
+        }
+        .btn-cleanup:hover {
+            background: rgba(255, 167, 38, 0.1);
+            border-color: var(--color-orange);
+            box-shadow: 0 0 20px rgba(255, 167, 38, 0.15);
+            transform: translateY(-1px);
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .status-running {
+            background: rgba(0, 230, 118, 0.1);
+            color: var(--color-green);
+            border: 1px solid rgba(0, 230, 118, 0.25);
+            box-shadow: 0 0 12px rgba(0, 230, 118, 0.15);
+        }
+        .status-stopped {
+            background: rgba(255, 82, 82, 0.1);
+            color: var(--color-red);
+            border: 1px solid rgba(255, 82, 82, 0.2);
+        }
+        .status-error {
+            background: rgba(255, 167, 38, 0.1);
+            color: var(--color-orange);
+            border: 1px solid rgba(255, 167, 38, 0.2);
+        }
+        .readings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .reading-item { text-align: center; }
+        .reading-item .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .reading-item .value {
+            font-family: var(--font-body);
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+        }
+        .meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 14px; }
+        #push-log {
+            max-height: 320px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.1) transparent;
+        }
+        #push-log::-webkit-scrollbar { width: 6px; }
+        #push-log::-webkit-scrollbar-track { background: transparent; }
+        #push-log::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+        }
+        .log-entry {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.82rem;
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            transition: background 0.2s;
+            border-radius: 4px;
+        }
+        .log-entry:hover { background: rgba(255, 255, 255, 0.03); }
+        .log-entry:last-child { border-bottom: none; }
+        .log-time {
+            color: var(--accent);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+        .status-bar {
+            background: rgba(10, 14, 26, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 8px 2rem;
+            position: relative;
+            z-index: 50;
+        }
+        .status-bar__inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+            min-height: 1.2rem;
+        }
+        .nav-sim-notice {
+            font-size: 0.68rem;
+            color: var(--color-green);
+            font-weight: 600;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+        .hidden { display: none; }
+        .lock-status {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            padding: 0;
+            transition: all 0.3s;
+        }
+        .lock-status-warn {
+            color: var(--color-orange);
+            padding: 8px 14px;
+            background: rgba(255, 167, 38, 0.08);
+            border-left: 3px solid var(--color-orange);
+            border-radius: 4px;
+        }
+        .cleanup-status {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            padding: 0;
+            border-radius: 8px;
+            transition: opacity 0.3s;
+        }
+        .cleanup-success {
+            color: var(--color-green);
+            padding: 8px 14px;
+            background: rgba(0, 230, 118, 0.08);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+        }
+        .cleanup-error {
+            color: var(--color-red);
+            padding: 8px 14px;
+            background: rgba(255, 82, 82, 0.08);
+            border: 1px solid rgba(255, 82, 82, 0.2);
+        }
+
+        .footer {
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            text-align: center;
+            padding: 24px 16px;
+            font-size: 0.85rem;
+            margin-top: auto;
+            border-top: 1px solid var(--glass-border);
+        }
+        .footer strong { color: var(--text-primary); font-weight: 700; }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 600px) {
+            .readings-grid { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .nav__inner { padding: 0 1rem; height: 56px; }
+            .nav__brand { font-size: 0.75rem; }
+            .nav__links { gap: 1rem; }
+            .nav__link { font-size: 0.65rem; letter-spacing: 1px; }
+            .reading-item .value { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation (matches landing page) -->
+    <nav class="nav">
+        <div class="nav__inner">
+            <a href="landing.html" class="nav__brand">IoT Weather &amp; Air Quality Monitoring Station</a>
+            <div class="nav__links">
+                <a href="landing.html" class="nav__link">Home</a>
+                <a href="index.html" class="nav__link">Dashboard</a>
+                <a href="simulate.html" class="nav__link nav__link--active">Simulator</a>
+                <button id="btn-theme" class="nav__theme-btn" title="Switch to light theme" aria-label="Toggle colour theme">
+                    <span id="theme-icon">&#9788;</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Simulator Status Bar (below nav) -->
+    <div class="status-bar">
+        <div class="status-bar__inner">
+            <span id="nav-sim-notice" class="nav-sim-notice hidden">Simulator running — links open in new tabs</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Controls -->
+        <div class="card">
+            <h2>Simulation Controls</h2>
+            <div class="controls">
+                <label for="interval-select">Interval:</label>
+                <select id="interval-select">
+                    <option value="2000">2 seconds</option>
+                    <option value="5000" selected>5 seconds</option>
+                    <option value="10000">10 seconds</option>
+                    <option value="30000">30 seconds</option>
+                </select>
+                <button id="btn-start" class="btn btn-start">Start Simulation</button>
+                <button id="btn-stop" class="btn btn-stop" disabled>Stop Simulation</button>
+                <button id="btn-cleanup" class="btn btn-cleanup">Clear All Data</button>
+                <span>Status: <span id="sim-status" class="status status-stopped">Ready</span></span>
+            </div>
+            <div id="lock-status" class="lock-status"></div>
+            <div id="cleanup-status" class="cleanup-status"></div>
+        </div>
+
+        <!-- Current Values -->
+        <div class="card">
+            <h2>Current Generated Values</h2>
+            <div class="readings-grid">
+                <div class="reading-item">
+                    <div class="label">Temperature</div>
+                    <div class="value" id="sim-temperature">--</div>
+                </div>
+                <div class="reading-item">
+                    <div class="label">Humidity</div>
+                    <div class="value" id="sim-humidity">--</div>
+                </div>
+                <div class="reading-item">
+                    <div class="label">Air Quality Index</div>
+                    <div class="value" id="sim-aqi">--</div>
+                </div>
+            </div>
+            <div class="meta">
+                Last push: <span id="sim-timestamp">--</span> |
+                Total pushes: <span id="sim-count">0</span>
+            </div>
+        </div>
+
+        <!-- Push Log -->
+        <div class="card">
+            <h2>Push Log (Last 10)</h2>
+            <div id="push-log">
+                <div class="log-entry" style="color:#888;">No data pushed yet. Click "Start Simulation" to begin.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p><strong>IoT-Based Weather and Air Quality Monitoring Station</strong></p>
+        <p>Final Year Project &mdash; Faculty of Computer Science and Information Technology, UNIMAS</p>
+    </footer>
+
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <!-- Firebase Config -->
+    <script src="js/firebase-config.js"></script>
+    <!-- Simulator Logic -->
+    <script src="js/data-simulator.js"></script>
+    <!-- Theme Toggle -->
+    <script>
+        (function() {
+            function updateThemeIcon() {
+                var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                var icon = document.getElementById('theme-icon');
+                if (icon) icon.innerHTML = isLight ? '&#9790;' : '&#9788;';
+                var btn = document.getElementById('btn-theme');
+                if (btn) btn.title = isLight ? 'Switch to dark theme' : 'Switch to light theme';
+            }
+            document.getElementById('btn-theme').addEventListener('click', function() {
+                var html = document.documentElement;
+                if (html.getAttribute('data-theme') === 'light') {
+                    html.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    html.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+                updateThemeIcon();
+            });
+            updateThemeIcon();
+        })();
+    </script>
+</body>
+</html>

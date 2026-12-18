@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Weather & Air Quality Monitoring Station</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function() {
+            var t = localStorage.getItem('theme');
+            if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- Alert Flash Overlay (danger-level visual pulse) -->
+    <div id="alert-flash" class="alert-flash"></div>
+
+    <!-- Atmospheric Background -->
+    <div class="atmo-bg">
+        <div class="orb orb--1"></div>
+        <div class="orb orb--2"></div>
+        <div class="orb orb--3"></div>
+    </div>
+
+    <!-- Navigation (matches landing page) -->
+    <nav class="nav">
+        <div class="nav__inner">
+            <a href="landing.html" class="nav__brand">IoT Weather &amp; Air Quality Monitoring Station</a>
+            <div class="nav__links">
+                <a href="landing.html" class="nav__link">Home</a>
+                <a href="index.html" class="nav__link nav__link--active">Dashboard</a>
+                <a href="simulate.html" class="nav__link">Simulator</a>
+                <button id="btn-theme" class="nav__theme-btn" title="Switch to light theme" aria-label="Toggle colour theme">
+                    <span id="theme-icon">&#9788;</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Status Bar -->
+    <div class="status-bar">
+        <div class="status-bar__inner">
+            <button id="btn-mute" class="mute-btn" title="Toggle alert sounds" aria-label="Toggle alert sounds">
+                <span id="mute-icon">&#128263;</span>
+            </button>
+            <span id="connection-status" class="conn-badge conn-offline">Disconnected</span>
+            <span id="live-clock" class="live-clock">--:--:--</span>
+        </div>
+    </div>
+
+    <!-- Alert Banner -->
+    <div id="alert-banner" class="alert-banner hidden">
+        <div class="alert-banner-content">
+            <span id="alert-banner-text">Alert!</span>
+            <button id="alert-dismiss" class="alert-dismiss" aria-label="Dismiss alert">&times;</button>
+        </div>
+    </div>
+
+    <main class="container">
+
+        <!-- Connection Error Message -->
+        <div id="conn-error-msg" class="conn-error-msg">
+            Unable to connect to the database. Please check your internet connection or ensure the simulator is running.
+        </div>
+
+        <!-- Current Readings Section -->
+        <section class="section">
+            <h2 class="section-title">Current Readings</h2>
+            <div class="cards-grid">
+                <!-- Temperature Card -->
+                <div class="card reading-card" id="card-temperature">
+                    <div class="card-icon">&#127777;</div>
+                    <div class="card-label">Temperature</div>
+                    <div class="card-value" id="current-temperature">--</div>
+                    <div class="card-unit">&deg;C</div>
+                    <div class="card-status" id="status-temperature">Waiting for data...</div>
+                </div>
+                <!-- Humidity Card -->
+                <div class="card reading-card" id="card-humidity">
+                    <div class="card-icon">&#128167;</div>
+                    <div class="card-label">Humidity</div>
+                    <div class="card-value" id="current-humidity">--</div>
+                    <div class="card-unit">%</div>
+                    <div class="card-status" id="status-humidity">Waiting for data...</div>
+                </div>
+                <!-- AQI Card -->
+                <div class="card reading-card" id="card-aqi">
+                    <div class="card-icon">&#127811;</div>
+                    <div class="card-label">Air Quality Index</div>
+                    <div class="card-value" id="current-aqi">--</div>
+                    <div class="card-unit" id="aqi-category">--</div>
+                    <div class="card-status" id="status-aqi">Waiting for data...</div>
+                </div>
+            </div>
+            <div class="last-updated">
+                <span class="refresh-dot" id="refresh-dot"></span>
+                Last updated: <span id="last-updated-time">--</span>
+                <span id="last-updated-ago" class="last-updated-ago"></span>
+            </div>
+        </section>
+
+        <!-- Real-Time Charts Section -->
+        <section class="section">
+            <h2 class="section-title">Real-Time Charts (Last 20 Readings)</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Temperature (&deg;C)</h3>
+                    <canvas id="chart-temperature"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Humidity (%)</h3>
+                    <canvas id="chart-humidity"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Air Quality Index</h3>
+                    <canvas id="chart-aqi"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historical Data Section -->
+        <section class="section">
+            <h2 class="section-title">Historical Data</h2>
+            <div class="history-controls">
+                <label for="date-start">From:</label>
+                <input type="date" id="date-start">
+                <label for="date-end">To:</label>
+                <input type="date" id="date-end">
+                <button id="btn-load-history" class="btn btn-primary">Load Data</button>
+                <button id="btn-export-csv" class="btn btn-outline-accent" disabled>Export CSV</button>
+            </div>
+            <div id="history-status" class="history-status"></div>
+            <div class="charts-grid" id="history-charts-container" style="display:none;">
+                <div class="chart-container">
+                    <h3>Temperature History (&deg;C)</h3>
+                    <canvas id="chart-history-temperature"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Humidity History (%)</h3>
+                    <canvas id="chart-history-humidity"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>AQI History</h3>
+                    <canvas id="chart-history-aqi"></canvas>
+                </div>
+            </div>
+            <!-- Summary Statistics -->
+            <div id="summary-container" style="display:none;">
+                <h3 class="section-subtitle">Summary Statistics</h3>
+                <div class="table-responsive">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Average</th>
+                                <th>Readings</th>
+                                <th>Alerts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Temperature (&deg;C)</td>
+                                <td id="stat-temp-min">--</td>
+                                <td id="stat-temp-max">--</td>
+                                <td id="stat-temp-avg">--</td>
+                                <td id="stat-temp-count">--</td>
+                                <td id="stat-temp-alerts">--</td>
+                            </tr>
+                            <tr>
+                                <td>Humidity (%)</td>
+                                <td id="stat-hum-min">--</td>
+                                <td id="stat-hum-max">--</td>
+                                <td id="stat-hum-avg">--</td>
+                                <td id="stat-hum-count">--</td>
+                                <td id="stat-hum-alerts">--</td>
+                            </tr>
+                            <tr>
+                                <td>Air Quality Index</td>
+                                <td id="stat-aqi-min">--</td>
+                                <td id="stat-aqi-max">--</td>
+                                <td id="stat-aqi-avg">--</td>
+                                <td id="stat-aqi-count">--</td>
+                                <td id="stat-aqi-alerts">--</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alert Log Section -->
+        <section class="section">
+            <h2 class="section-title">Alert Log</h2>
+            <div class="table-responsive">
+                <table class="alert-table" id="alert-log-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Parameter</th>
+                            <th>Value</th>
+                            <th>Threshold</th>
+                            <th>Severity</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alert-log-body">
+                        <tr>
+                            <td colspan="5" class="empty-msg">No alerts recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p><strong>IoT-Based Weather and Air Quality Monitoring Station</strong></p>
+        <p>Final Year Project &mdash; Faculty of Computer Science and Information Technology, UNIMAS</p>
+    </footer>
+
+    <!-- CDN Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <!-- Chart.js Dark Theme Defaults (must load before dashboard.js) -->
+    <script>
+        (function() {
+            var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            Chart.defaults.color = isLight ? '#4a5568' : '#94a3b8';
+            Chart.defaults.borderColor = isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.06)';
+            Chart.defaults.font.family = "'Manrope', sans-serif";
+            Chart.defaults.plugins.tooltip.backgroundColor = isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(17, 24, 39, 0.95)';
+            Chart.defaults.plugins.tooltip.titleColor = isLight ? '#1a1a2e' : '#f0f4f8';
+            Chart.defaults.plugins.tooltip.bodyColor = isLight ? '#4a5568' : '#94a3b8';
+            Chart.defaults.plugins.tooltip.borderColor = isLight ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+            Chart.defaults.plugins.tooltip.borderWidth = 1;
+            Chart.defaults.plugins.tooltip.cornerRadius = 8;
+            Chart.defaults.plugins.tooltip.padding = 10;
+        })();
+    </script>
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <!-- App Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
