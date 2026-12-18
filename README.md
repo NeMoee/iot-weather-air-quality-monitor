@@ -6,7 +6,7 @@ Built as my Final Year Project for Software Engineering (Honours) at Universiti 
 
 **Live demo:** https://weather-and-air-quality-4e90f.web.app/
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](docs/screenshots/dashboard.jpeg)
 
 ## Why this project
 
@@ -113,4 +113,4 @@ The Firebase web API key in `js/firebase-config.js` is not a secret. Every Fireb
 
 **Arif Rafif bin Ramlan**
 Software Engineering graduate, Universiti Malaysia Sarawak (UNIMAS)
-[LinkedIn URL] | 86305@siswa.unimas.my
+[www.linkedin.com/in/arif-rafif-77bb76263] | 86305@siswa.unimas.my
